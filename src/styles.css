@@ -1526,3 +1526,9 @@ code,
   color: #ff6b6b;
   font-size: 13px;
 }
+
+.platform-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
