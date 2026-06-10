@@ -86,19 +86,19 @@ function parseFields(body: string): OntologyField[] {
     .split("\n")
     .map((line) => line.trim())
     .filter((line) => line && !line.startsWith("//"))
-    .map((line) => {
+    .reduce<OntologyField[]>((fields, line) => {
       const match = line.match(/^(\w+)\s+([\w()]+)(?:\s+\[(.+)])?/);
-      if (!match) return null;
+      if (!match) return fields;
       const attributes = match[3] ?? "";
       const note = attributes.match(/note:\s*"([^"]+)"/)?.[1];
-      return {
+      fields.push({
         name: match[1],
         type: match[2],
-        note,
+        ...(note ? { note } : {}),
         primaryKey: /\bpk\b/.test(attributes)
-      };
-    })
-    .filter((field): field is OntologyField => field !== null);
+      });
+      return fields;
+    }, []);
 }
 
 export function parseDbml(source: string): OntologyModel {

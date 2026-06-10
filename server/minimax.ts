@@ -5,6 +5,7 @@ import {
 } from "./fallback";
 import type { MiniMaxConfig } from "./config";
 import { buildOntologyPrompt } from "./prompt";
+import { jsonrepair } from "jsonrepair";
 
 interface AnalyzeInput {
   message: string;
@@ -15,6 +16,7 @@ interface AnalyzeInput {
 
 function extractJson(content: string): unknown {
   const cleaned = content
+    .replace(/<think>[\s\S]*?<\/think>/gi, "")
     .trim()
     .replace(/^```(?:json)?\s*/i, "")
     .replace(/\s*```$/, "");
@@ -23,7 +25,12 @@ function extractJson(content: string): unknown {
   if (firstBrace < 0 || lastBrace <= firstBrace) {
     throw new Error("MiniMax response did not contain JSON");
   }
-  return JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
+  const candidate = cleaned.slice(firstBrace, lastBrace + 1);
+  try {
+    return JSON.parse(candidate);
+  } catch {
+    return JSON.parse(jsonrepair(candidate));
+  }
 }
 
 function normalizeAnalysis(value: unknown): Omit<OntologyAnalysis, "mode"> {
@@ -71,6 +78,7 @@ export async function analyzeWithMiniMax({
         body: JSON.stringify({
           model: config.model,
           temperature: 0.2,
+          max_tokens: 1600,
           messages: [
             {
               role: "system",
@@ -101,7 +109,12 @@ export async function analyzeWithMiniMax({
       ...normalizeAnalysis(extractJson(content)),
       mode: "live"
     };
-  } catch {
+  } catch (error) {
+    console.warn(
+      `[MiniMax] switched to fallback: ${
+        error instanceof Error ? error.message : "unknown provider error"
+      }`
+    );
     return createFallbackAnalysis(message, model);
   } finally {
     clearTimeout(timeout);

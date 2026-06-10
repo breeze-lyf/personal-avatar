@@ -1,0 +1,30 @@
+{
+  "timestamp": "2026-06-10T05:58:02.921Z",
+  "summary": "production_order是希屋数字制造的核心聚合根，连接销售订单、设计BOM、采购计划、生产工单、交付批次五大业务域。业务链路清晰：销售订单→生产订单→项目BOM→采购计划→采购订单→采购入库→库存流水→发货→回款。主链路覆盖率达85%，但存在跨域关系断裂、物料分类未接入、库存类型边界模糊等问题。",
+  "entities": [
+    "production_order",
+    "sales_order",
+    "delivery_batch",
+    "project_bom",
+    "purchase_plan",
+    "purchase_order",
+    "work_order",
+    "inventory_txn",
+    "shipment",
+    "receipt",
+    "customer",
+    "material",
+    "material_category",
+    "supplier",
+    "sales_contract",
+    "payment_terms",
+    "supplier_price",
+    "purchase_plan_line",
+    "purchase_order_line",
+    "project_stock",
+    "common_stock",
+    "work_report",
+    "quality_inspection"
+  ],
+  "mode": "live"
+}

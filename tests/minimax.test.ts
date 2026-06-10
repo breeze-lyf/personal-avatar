@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { parseMiniMaxModel } from "../server/config";
 import { createFallbackAnalysis } from "../server/fallback";
 import { analyzeWithMiniMax } from "../server/minimax";
 
@@ -37,7 +38,7 @@ const modelContext = {
 
 describe("analyzeWithMiniMax", () => {
   it("sends an OpenAI-compatible request and parses structured ontology output", async () => {
-    const fetcher = vi.fn(async (_url: string, init?: RequestInit) => {
+    const fetcher = vi.fn(async (_url: URL | RequestInfo, init?: RequestInit) => {
       const body = JSON.parse(String(init?.body));
       expect(body.model).toBe("MiniMax-M2.5");
       expect(body.messages[1].content).toContain("生产订单");
@@ -100,6 +101,73 @@ describe("analyzeWithMiniMax", () => {
     expect(result.summary).toContain("生产订单");
     expect(result.agents).toHaveLength(4);
   });
+
+  it("ignores MiniMax thinking blocks that contain schema braces", async () => {
+    const fetcher = vi.fn(async () =>
+      new Response(
+        JSON.stringify({
+          choices: [
+            {
+              message: {
+                content:
+                  '<think>需要输出 agents[{name,status}]</think>\\n{"summary":"真实结果","agents":[],"entities":["production_order"],"relations":[],"semanticIssues":[],"recommendations":[],"memoryCandidate":"真实结果"}'
+              }
+            }
+          ]
+        }),
+        { status: 200, headers: { "content-type": "application/json" } }
+      )
+    );
+
+    const result = await analyzeWithMiniMax({
+      message: "分析",
+      model: modelContext,
+      config: {
+        apiBase: "https://api.minimax.test/v1",
+        apiKey: "secret",
+        model: "MiniMax-M2.7",
+        timeoutMs: 1000
+      },
+      fetcher
+    });
+
+    expect(result.mode).toBe("live");
+    expect(result.summary).toBe("真实结果");
+  });
+
+  it("repairs common JSON formatting errors in model output", async () => {
+    const fetcher = vi.fn(async () =>
+      new Response(
+        JSON.stringify({
+          choices: [
+            {
+              message: {
+                content:
+                  '{"summary":"容错结果","agents":[],"entities":["production_order"],"relations":[],"semanticIssues":["订单口径待统一",],"recommendations":["建立统一编码"],"memoryCandidate":"容错结果"}'
+              }
+            }
+          ]
+        }),
+        { status: 200, headers: { "content-type": "application/json" } }
+      )
+    );
+
+    const result = await analyzeWithMiniMax({
+      message: "分析",
+      model: modelContext,
+      config: {
+        apiBase: "https://api.minimax.test/v1",
+        apiKey: "secret",
+        model: "MiniMax-M2.7",
+        timeoutMs: 1000
+      },
+      fetcher
+    });
+
+    expect(result.mode).toBe("live");
+    expect(result.summary).toBe("容错结果");
+    expect(result.semanticIssues).toEqual(["订单口径待统一"]);
+  });
 });
 
 describe("createFallbackAnalysis", () => {
@@ -109,5 +177,13 @@ describe("createFallbackAnalysis", () => {
     expect(result.entities).toContain("production_order");
     expect(result.semanticIssues.length).toBeGreaterThan(0);
     expect(result.recommendations.length).toBeGreaterThan(0);
+  });
+});
+
+describe("parseMiniMaxModel", () => {
+  it("reads the first model from a JSON-encoded model list", () => {
+    expect(parseMiniMaxModel(undefined, '["MiniMax-M2.7","MiniMax-M2.5"]')).toBe(
+      "MiniMax-M2.7"
+    );
   });
 });

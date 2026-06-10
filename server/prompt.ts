@@ -4,16 +4,39 @@ export function buildOntologyPrompt(
   message: string,
   model: OntologyModel
 ): string {
+  const priorityIds = new Set([
+    "customer",
+    "sales_contract",
+    "sales_order",
+    "production_order",
+    "delivery_batch",
+    "project_bom",
+    "material",
+    "purchase_plan",
+    "purchase_order",
+    "inventory_txn",
+    "work_order",
+    "shipment",
+    "receipt"
+  ]);
+  const objectDirectory = model.tables
+    .map((table) => `${table.id}=${table.label}/${table.category}`)
+    .join(", ");
   const tables = model.tables
+    .filter((table) => priorityIds.has(table.id))
     .map(
       (table) =>
         `${table.id}(${table.label}): ${table.fields
-          .slice(0, 8)
+          .slice(0, 5)
           .map((field) => field.name)
           .join(", ")}`
     )
     .join("\n");
   const relationships = model.relationships
+    .filter(
+      (relation) =>
+        priorityIds.has(relation.source) && priorityIds.has(relation.target)
+    )
     .map(
       (relation) =>
         `${relation.source}.${relation.sourceField} -> ${relation.target}.${relation.targetField}`
@@ -33,13 +56,16 @@ export function buildOntologyPrompt(
 项目：${model.projectName}
 已知核心对象：${model.coreObject}
 
-业务对象：
+全域对象目录：
+${objectDirectory}
+
+核心链路对象与关键字段：
 ${tables}
 
-关系：
+核心链路关系：
 ${relationships}
 
-只返回 JSON，不使用 Markdown。JSON 必须包含：
+请简洁分析，每项最多 3 条。只返回 JSON，不使用 Markdown。JSON 必须包含：
 summary, agents[{name,status,finding}], entities[string],
 relations[{source,target,meaning}], semanticIssues[string],
 recommendations[string], memoryCandidate。

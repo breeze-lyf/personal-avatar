@@ -66,7 +66,7 @@ export function createApp({
     app.use(frontendMiddleware);
   } else if (productionAssets) {
     app.use(express.static(productionAssets));
-    app.get("*", (_request, response) => {
+    app.use((_request, response) => {
       response.sendFile(join(productionAssets, "index.html"));
     });
   }
