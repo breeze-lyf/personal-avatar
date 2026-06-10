@@ -1,0 +1,9 @@
+{
+  "id": "ontology",
+  "name": "本体分身",
+  "tagline": "本体图谱与语义建模",
+  "view": "graph",
+  "skill": null,
+  "inputLabel": "输入需要分身处理的任务",
+  "intro": "以本体为认知骨架，分析业务对象、图谱关系与语义口径。"
+}
