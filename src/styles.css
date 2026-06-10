@@ -1532,3 +1532,54 @@ code,
   flex: 1;
   min-height: 0;
 }
+
+.twin-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid var(--accent, #5b8cff);
+  background: rgba(91, 140, 255, 0.08);
+}
+.twin-progress-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.twin-progress-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent, #5b8cff);
+  animation: twin-pulse 1s ease-in-out infinite;
+}
+@keyframes twin-pulse {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
+}
+.twin-progress-time {
+  margin-left: auto;
+  font-size: 12px;
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
+}
+.twin-progress-stages {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}
+.twin-progress-stages li {
+  opacity: 0.4;
+}
+.twin-progress-stages li.active {
+  opacity: 1;
+  font-weight: 600;
+}
+.twin-progress-stages li.done {
+  opacity: 0.6;
+  text-decoration: line-through;
+}
