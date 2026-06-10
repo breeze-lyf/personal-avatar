@@ -1,0 +1,458 @@
+// 希屋非标制造数字化项目 ER 模型
+// 推荐打开方式：https://dbdiagram.io/d
+// 核心原则：production_order_no 贯穿销售、BOM、采购、库存、生产、财务和金蝶凭证。
+
+Project xiwu_digital_manufacturing {
+  database_type: "Yida / Relational logical model"
+  Note: '''
+  甲供物料、钣金内部原材料/工序、供应商体外合同不进入主系统核心库存成本链路。
+  '''
+}
+
+Table customer [headercolor: #2E74B5] {
+  customer_id varchar [pk, note: "客户ID"]
+  customer_code varchar [note: "客户编号"]
+  customer_name varchar [note: "客户全称"]
+  tax_no varchar [note: "纳税识别号"]
+  invoice_info text [note: "开票信息"]
+  contact_name varchar
+  contact_phone varchar
+  address text
+}
+
+Table supplier [headercolor: #2E74B5] {
+  supplier_id varchar [pk]
+  supplier_code varchar
+  supplier_name varchar
+  tax_no varchar
+  invoice_info text
+  contact_name varchar
+  contact_phone varchar
+  default_payment_terms_id varchar
+}
+
+Table material_category [headercolor: #2E74B5] {
+  category_id varchar [pk]
+  parent_category_id varchar
+  category_name varchar [note: "排气/消音降噪、水冷、油路、消防照明、箱体总成等"]
+  managed_in_main_system boolean
+  sheet_metal_external boolean [note: "是否钣金外挂"]
+  sort_no int
+}
+
+Table material [headercolor: #2E74B5] {
+  material_id varchar [pk]
+  material_code varchar
+  material_name varchar
+  spec varchar
+  brand varchar
+  unit varchar
+  category_id varchar
+  material_scope varchar [note: "专用件/通用件"]
+  safety_stock_enabled boolean
+  customer_supplied boolean [note: "甲供物料不进主库存成本"]
+  sheet_metal_assembly boolean [note: "钣金总成件"]
+}
+
+Table payment_terms [headercolor: #2E74B5] {
+  terms_id varchar [pk]
+  terms_name varchar
+  terms_type varchar [note: "款到发货/货到付款/月结/比例付款"]
+  account_days int
+  trigger_condition text
+}
+
+Table quotation [headercolor: #1F4E79] {
+  quotation_id varchar [pk]
+  customer_id varchar
+  project_name varchar
+  config_summary text
+  total_amount decimal
+  version varchar
+  approval_status varchar
+}
+
+Table sales_contract [headercolor: #1F4E79] {
+  contract_id varchar [pk]
+  customer_id varchar
+  contract_no varchar
+  contract_amount decimal
+  delivery_date date
+  payment_terms_id varchar
+  review_status varchar
+  attachment_url text
+}
+
+Table sales_order [headercolor: #1F4E79] {
+  sales_order_id varchar [pk]
+  sales_order_no varchar
+  customer_id varchar
+  contract_id varchar
+  sales_owner varchar
+  order_amount decimal
+  payment_terms_id varchar
+  delivery_requirement text
+  order_status varchar
+}
+
+Table production_order [headercolor: #0F6F8F] {
+  production_order_no varchar [pk, note: "全链路核心编号"]
+  sales_order_id varchar
+  customer_project_no varchar
+  product_description text
+  total_quantity decimal
+  planned_delivery_date date
+  order_status varchar
+}
+
+Table delivery_batch [headercolor: #0F6F8F] {
+  batch_id varchar [pk]
+  production_order_no varchar
+  batch_no varchar [note: "如 订单号-1、订单号-2"]
+  batch_quantity decimal
+  planned_production_month varchar
+  planned_ship_date date
+  actual_ship_date date
+}
+
+Table project_bom [headercolor: #367B3F] {
+  bom_id varchar [pk]
+  production_order_no varchar
+  bom_version varchar
+  design_owner varchar
+  submitted_at datetime
+  bom_status varchar
+}
+
+Table bom_line [headercolor: #367B3F] {
+  bom_line_id varchar [pk]
+  bom_id varchar
+  material_id varchar
+  spec varchar
+  qty_per_unit decimal
+  total_qty decimal
+  material_scope varchar [note: "专用/通用"]
+  remark text
+}
+
+Table bom_change [headercolor: #367B3F] {
+  change_id varchar [pk]
+  production_order_no varchar
+  bom_id varchar
+  change_type varchar [note: "增补/变更"]
+  reason text
+  requester varchar
+  approval_status varchar
+}
+
+Table purchase_plan [headercolor: #3F7D5A] {
+  purchase_plan_id varchar [pk]
+  production_order_no varchar
+  bom_id varchar
+  plan_date date
+  plan_type varchar
+  plan_status varchar
+}
+
+Table purchase_plan_line [headercolor: #3F7D5A] {
+  plan_line_id varchar [pk]
+  purchase_plan_id varchar
+  material_id varchar
+  required_qty decimal
+  available_stock_qty decimal
+  actual_purchase_qty decimal
+  material_scope varchar
+}
+
+Table supplier_price [headercolor: #3F7D5A] {
+  price_id varchar [pk]
+  supplier_id varchar
+  material_id varchar
+  unit_price_ex_tax decimal
+  tax_rate decimal
+  price_with_tax decimal
+  valid_from date
+  valid_to date
+  is_default boolean
+}
+
+Table purchase_order [headercolor: #3F7D5A] {
+  purchase_order_no varchar [pk]
+  supplier_id varchar
+  production_order_no varchar
+  buyer varchar
+  order_type varchar [note: "采购/委外"]
+  delivery_date date
+  payment_terms_id varchar
+  total_amount decimal
+  order_status varchar
+}
+
+Table purchase_order_line [headercolor: #3F7D5A] {
+  po_line_id varchar [pk]
+  purchase_order_no varchar
+  material_id varchar
+  spec varchar
+  qty decimal
+  unit_price_ex_tax decimal
+  tax_amount decimal
+  delivery_date date
+  plan_line_id varchar
+}
+
+Table warehouse_receipt [headercolor: #4D8A63] {
+  receipt_id varchar [pk]
+  purchase_order_no varchar
+  supplier_id varchar
+  production_order_no varchar
+  warehouse_id varchar
+  receipt_date date
+  quality_status varchar
+}
+
+Table inventory_txn [headercolor: #4D8A63] {
+  txn_id varchar [pk]
+  material_id varchar
+  warehouse_id varchar
+  production_order_no varchar
+  source_doc_type varchar
+  source_doc_id varchar
+  txn_type varchar [note: "入/出/调/退"]
+  qty decimal
+  unit_price decimal
+  amount decimal
+}
+
+Table project_stock [headercolor: #4D8A63] {
+  project_stock_id varchar [pk]
+  production_order_no varchar
+  material_id varchar
+  available_qty decimal
+  used_qty decimal
+  borrowed_out_qty decimal
+  cost_amount decimal
+}
+
+Table common_stock [headercolor: #4D8A63] {
+  common_stock_id varchar [pk]
+  material_id varchar
+  warehouse_id varchar
+  on_hand_qty decimal
+  safety_stock_qty decimal
+  available_qty decimal
+  latest_purchase_price decimal
+}
+
+Table borrow_return [headercolor: #4D8A63] {
+  borrow_id varchar [pk]
+  from_production_order_no varchar
+  to_production_order_no varchar
+  material_id varchar
+  qty decimal
+  borrowed_at date
+  returned_at date
+  borrow_status varchar
+}
+
+Table work_order [headercolor: #9A6A18] {
+  work_order_id varchar [pk]
+  production_order_no varchar
+  batch_id varchar
+  process_name varchar
+  team varchar
+  planned_start_at datetime
+  planned_end_at datetime
+  work_status varchar
+}
+
+Table work_report [headercolor: #9A6A18] {
+  report_id varchar [pk]
+  work_order_id varchar
+  worker_or_team varchar
+  completed_qty decimal
+  completed_at datetime
+  exception_note text
+}
+
+Table piecework_wage [headercolor: #9A6A18] {
+  wage_id varchar [pk]
+  report_id varchar
+  worker varchar
+  qty decimal
+  unit_price decimal
+  amount decimal
+  wage_period varchar
+}
+
+Table quality_inspection [headercolor: #9A6A18] {
+  inspection_id varchar [pk]
+  source_doc_type varchar
+  source_doc_id varchar
+  material_or_product varchar
+  inspector varchar
+  inspection_result varchar
+  issue_note text
+}
+
+Table shipment [headercolor: #9A6A18] {
+  shipment_id varchar [pk]
+  production_order_no varchar
+  batch_id varchar
+  customer_id varchar
+  shipment_date date
+  logistics_info text
+  shipment_status varchar
+}
+
+Table after_sales_ticket [headercolor: #9A6A18] {
+  ticket_id varchar [pk]
+  customer_id varchar
+  production_order_no varchar
+  issue_description text
+  photo_urls text
+  location_checkin varchar
+  assignee varchar
+  completion_status varchar
+}
+
+Table invoice_request [headercolor: #6F4AA1] {
+  invoice_request_id varchar [pk]
+  production_order_no varchar
+  batch_id varchar
+  customer_id varchar
+  request_amount decimal
+  invoice_type varchar
+  priority varchar
+  requester varchar
+  request_status varchar
+}
+
+Table sales_invoice [headercolor: #6F4AA1] {
+  sales_invoice_id varchar [pk]
+  invoice_request_id varchar
+  invoice_no varchar
+  amount decimal
+  tax_amount decimal
+  invoice_date date
+  invoice_file_url text
+}
+
+Table receipt [headercolor: #6F4AA1] {
+  receipt_id varchar [pk]
+  sales_order_id varchar
+  production_order_no varchar
+  customer_id varchar
+  received_amount decimal
+  received_date date
+  account varchar
+  writeoff_status varchar
+}
+
+Table supplier_invoice [headercolor: #6F4AA1] {
+  supplier_invoice_id varchar [pk]
+  purchase_order_no varchar
+  supplier_id varchar
+  invoice_no varchar
+  amount decimal
+  tax_amount decimal
+  received_invoice_date date
+}
+
+Table payment_request [headercolor: #6F4AA1] {
+  payment_request_id varchar [pk]
+  purchase_order_no varchar
+  supplier_id varchar
+  request_amount decimal
+  payment_condition text
+  latest_payment_date date
+  request_status varchar
+}
+
+Table expense_claim [headercolor: #6F4AA1] {
+  expense_claim_id varchar [pk]
+  claimant varchar
+  department varchar
+  expense_type varchar
+  amount decimal
+  production_order_no varchar
+  rd_project_id varchar
+  attachment_url text
+  claim_status varchar
+}
+
+Table financial_voucher [headercolor: #9B6B1F] {
+  voucher_id varchar [pk]
+  source_doc_type varchar
+  source_doc_id varchar
+  business_type varchar
+  voucher_date date
+  debit_account varchar
+  credit_account varchar
+  amount decimal
+  push_status varchar
+  error_message text
+}
+
+Ref: material_category.category_id < material.category_id
+Ref: customer.customer_id < quotation.customer_id
+Ref: customer.customer_id < sales_contract.customer_id
+Ref: sales_contract.contract_id < sales_order.contract_id
+Ref: customer.customer_id < sales_order.customer_id
+Ref: payment_terms.terms_id < sales_order.payment_terms_id
+Ref: sales_order.sales_order_id < production_order.sales_order_id
+Ref: production_order.production_order_no < delivery_batch.production_order_no
+
+Ref: production_order.production_order_no - project_bom.production_order_no
+Ref: project_bom.bom_id < bom_line.bom_id
+Ref: material.material_id < bom_line.material_id
+Ref: production_order.production_order_no < bom_change.production_order_no
+Ref: project_bom.bom_id < bom_change.bom_id
+
+Ref: production_order.production_order_no < purchase_plan.production_order_no
+Ref: project_bom.bom_id < purchase_plan.bom_id
+Ref: purchase_plan.purchase_plan_id < purchase_plan_line.purchase_plan_id
+Ref: material.material_id < purchase_plan_line.material_id
+Ref: supplier.supplier_id < supplier_price.supplier_id
+Ref: material.material_id < supplier_price.material_id
+Ref: supplier.supplier_id < purchase_order.supplier_id
+Ref: production_order.production_order_no < purchase_order.production_order_no
+Ref: payment_terms.terms_id < purchase_order.payment_terms_id
+Ref: purchase_order.purchase_order_no < purchase_order_line.purchase_order_no
+Ref: material.material_id < purchase_order_line.material_id
+Ref: purchase_plan_line.plan_line_id < purchase_order_line.plan_line_id
+
+Ref: purchase_order.purchase_order_no < warehouse_receipt.purchase_order_no
+Ref: supplier.supplier_id < warehouse_receipt.supplier_id
+Ref: production_order.production_order_no < warehouse_receipt.production_order_no
+Ref: material.material_id < inventory_txn.material_id
+Ref: production_order.production_order_no < inventory_txn.production_order_no
+Ref: production_order.production_order_no < project_stock.production_order_no
+Ref: material.material_id < project_stock.material_id
+Ref: material.material_id < common_stock.material_id
+Ref: project_stock.production_order_no < borrow_return.from_production_order_no
+Ref: production_order.production_order_no < borrow_return.to_production_order_no
+Ref: material.material_id < borrow_return.material_id
+
+Ref: production_order.production_order_no < work_order.production_order_no
+Ref: delivery_batch.batch_id < work_order.batch_id
+Ref: work_order.work_order_id < work_report.work_order_id
+Ref: work_report.report_id < piecework_wage.report_id
+Ref: production_order.production_order_no < shipment.production_order_no
+Ref: delivery_batch.batch_id < shipment.batch_id
+Ref: customer.customer_id < shipment.customer_id
+Ref: customer.customer_id < after_sales_ticket.customer_id
+Ref: production_order.production_order_no < after_sales_ticket.production_order_no
+
+Ref: production_order.production_order_no < invoice_request.production_order_no
+Ref: delivery_batch.batch_id < invoice_request.batch_id
+Ref: customer.customer_id < invoice_request.customer_id
+Ref: invoice_request.invoice_request_id < sales_invoice.invoice_request_id
+Ref: sales_order.sales_order_id < receipt.sales_order_id
+Ref: production_order.production_order_no < receipt.production_order_no
+Ref: customer.customer_id < receipt.customer_id
+Ref: purchase_order.purchase_order_no < supplier_invoice.purchase_order_no
+Ref: supplier.supplier_id < supplier_invoice.supplier_id
+Ref: purchase_order.purchase_order_no < payment_request.purchase_order_no
+Ref: supplier.supplier_id < payment_request.supplier_id
+Ref: production_order.production_order_no < expense_claim.production_order_no
+
