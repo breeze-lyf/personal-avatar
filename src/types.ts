@@ -69,3 +69,18 @@ export interface AnalyzeResponse {
   memorySynced: boolean;
   memory: ProjectResponse["memory"];
 }
+
+export interface TwinSummary {
+  id: string;
+  name: string;
+  tagline: string;
+  view: "graph" | "document";
+  skill: string | null;
+  inputLabel: string;
+  intro: string;
+}
+
+export interface TwinRunResponse {
+  text: string;
+  mode: "hermes" | "fallback";
+}

@@ -1,4 +1,9 @@
-import type { AnalyzeResponse, ProjectResponse } from "./types";
+import type {
+  AnalyzeResponse,
+  ProjectResponse,
+  TwinRunResponse,
+  TwinSummary
+} from "./types";
 
 async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, init);
@@ -18,5 +23,20 @@ export function analyzeProject(message: string): Promise<AnalyzeResponse> {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ message })
+  });
+}
+
+export function fetchTwins(): Promise<{ twins: TwinSummary[] }> {
+  return requestJson<{ twins: TwinSummary[] }>("/api/twins");
+}
+
+export function runTwin(
+  id: string,
+  input: string
+): Promise<TwinRunResponse> {
+  return requestJson<TwinRunResponse>(`/api/twins/${id}/run`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ input })
   });
 }
