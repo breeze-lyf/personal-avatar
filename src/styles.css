@@ -1410,3 +1410,41 @@ code,
     padding-inline: 7px;
   }
 }
+
+.twin-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 12px;
+  border-right: 1px solid var(--border, #232733);
+  min-width: 180px;
+}
+.twin-rail-title {
+  font-size: 12px;
+  opacity: 0.6;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.twin-rail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.twin-rail-item:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+.twin-rail-item.active {
+  border-color: var(--accent, #5b8cff);
+  background: rgba(91, 140, 255, 0.12);
+}
+.twin-rail-item span {
+  font-size: 12px;
+  opacity: 0.65;
+}
