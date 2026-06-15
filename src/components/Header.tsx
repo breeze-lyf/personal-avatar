@@ -1,4 +1,4 @@
-import { BrainCircuit, Database, FolderKanban, Sparkles } from "lucide-react";
+import { BrainCircuit, Sparkles } from "lucide-react";
 
 export function Header() {
   return (
@@ -12,9 +12,7 @@ export function Header() {
       </div>
       <nav className="topbar-nav" aria-label="工作台导航">
         <a className="active" href="#workspace"><BrainCircuit size={15} />分身工作台</a>
-        <a href="#projects"><FolderKanban size={15} />项目空间</a>
-        <a href="#knowledge"><Database size={15} />知识与回灌</a>
-        <a href="#moyu"><Sparkles size={15} />摸鱼专区</a>
+        <a href="http://localhost:3200"><Sparkles size={15} />摸鱼专区</a>
       </nav>
       <div className="top-actions">
         <div className="runtime-status">

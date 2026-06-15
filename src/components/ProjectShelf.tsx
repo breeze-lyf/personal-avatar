@@ -1,43 +1,20 @@
 import {
-  BriefcaseBusiness,
   CheckCircle2,
-  CircleDashed,
   Factory,
-  Plus
 } from "lucide-react";
+import type { ProjectSummary } from "../types";
 
-const projects = [
-  {
-    name: "希屋非标制造",
-    type: "业务本体与系统集成",
-    status: "当前演示",
-    icon: Factory,
-    tone: "teal"
-  },
-  {
-    name: "云南白药",
-    type: "FDE 数字化营销 AI",
-    status: "方案已沉淀",
-    icon: BriefcaseBusiness,
-    tone: "blue"
-  },
-  {
-    name: "智能办公 AI",
-    type: "能力评估与会议知识",
-    status: "知识已回灌",
-    icon: CheckCircle2,
-    tone: "purple"
-  },
-  {
-    name: "新客户项目",
-    type: "接入资料后自动建模",
-    status: "等待接入",
-    icon: Plus,
-    tone: "muted"
-  }
-];
+interface ProjectShelfProps {
+  projects: ProjectSummary[];
+  activeId: string | null;
+  onSelect: (id: string) => void;
+}
 
-export function ProjectShelf() {
+export function ProjectShelf({
+  projects,
+  activeId,
+  onSelect
+}: ProjectShelfProps) {
   return (
     <section className="project-shelf panel" id="projects">
       <div className="shelf-header">
@@ -45,26 +22,28 @@ export function ProjectShelf() {
           <span className="eyebrow">PROJECT MEMORY</span>
           <h2>项目空间</h2>
         </div>
-        <span className="shelf-count">4 个隔离知识空间</span>
+        <span className="shelf-count">{projects.length} 个真实项目空间</span>
       </div>
       <div className="project-grid">
-        {projects.map((project, index) => (
-          <article
-            className={`project-card ${index === 0 ? "active" : ""}`}
+        {projects.map((project) => (
+          <button
+            className={`project-card ${project.id === activeId ? "active" : ""}`}
             key={project.name}
+            type="button"
+            onClick={() => onSelect(project.id)}
           >
-            <div className={`project-icon ${project.tone}`}>
-              <project.icon size={18} />
+            <div className="project-icon teal">
+              <Factory size={18} />
             </div>
             <div className="project-copy">
               <strong>{project.name}</strong>
-              <span>{project.type}</span>
+              <span>{project.description}</span>
             </div>
             <div className="project-status">
-              {index === 3 ? <CircleDashed size={12} /> : <CheckCircle2 size={12} />}
-              {project.status}
+              <CheckCircle2 size={12} />
+              {project.stats.entities} 对象 · {project.stats.relations} 关系
             </div>
-          </article>
+          </button>
         ))}
       </div>
     </section>

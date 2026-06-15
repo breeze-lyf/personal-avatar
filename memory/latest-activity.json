@@ -1,0 +1,12 @@
+{
+  "twinId": "twin-1781150856648",
+  "twinName": "材料选型分身",
+  "projectId": "xiwu",
+  "projectName": "希屋非标制造",
+  "skill": "twin-1781150856648",
+  "mode": "minimax",
+  "durationMs": 10177,
+  "inputSummary": "让材料选型分身基于附件给出行动建议",
+  "outputSummary": "材料选型分身已完成“希屋非标制造”项目的分身输出：选型结论（1965 字）",
+  "timestamp": "2026-06-11T10:53:49.268Z"
+}

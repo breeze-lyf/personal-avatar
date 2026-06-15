@@ -5,5 +5,36 @@
   "view": "document",
   "skill": "meeting-to-prd-workflow",
   "inputLabel": "粘贴项目资料 + 会议纪要",
-  "intro": "装载 meeting-to-prd-workflow skill，由 Hermes + MiniMax M3 驱动，从材料生成 Demo 版 PRD。"
+  "intro": "装载 meeting-to-prd-workflow Skill，由 MiniMax 真实运行时驱动，从材料生成 Demo 版 PRD。",
+  "actionLabel": "生成 PRD",
+  "outputLabel": "PRD 输出",
+  "agents": [
+    {
+      "id": "chief",
+      "name": "产品 Chief Agent",
+      "role": "识别目标、范围与交付口径"
+    },
+    {
+      "id": "requirements",
+      "name": "需求分析 Agent",
+      "role": "提炼业务主线、角色与需求"
+    },
+    {
+      "id": "solution",
+      "name": "方案设计 Agent",
+      "role": "设计页面、字段与业务闭环"
+    },
+    {
+      "id": "review",
+      "name": "PRD 审校 Agent",
+      "role": "检查范围、逻辑与待确认事项"
+    }
+  ],
+  "stages": [
+    "准备项目材料",
+    "MiniMax 执行 Skill",
+    "生成 PRD",
+    "写入项目记忆"
+  ],
+  "documentCount": 0
 }

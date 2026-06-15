@@ -1,62 +1,121 @@
 import { useEffect, useRef, useState } from "react";
-import { analyzeProject, fetchProject } from "./api";
+import {
+  createTwin,
+  fetchTask,
+  fetchPlatform,
+  fetchProject,
+  runTwin,
+  updateTwin
+} from "./api";
 import { AgentRail } from "./components/AgentRail";
 import { ChatPanel } from "./components/ChatPanel";
+import { CreateTwinModal } from "./components/CreateTwinModal";
 import { GraphWorkspace } from "./components/GraphWorkspace";
 import { Header } from "./components/Header";
-import { fetchTwins } from "./api";
-import { TwinRail } from "./components/TwinRail";
-import { TwinWorkspace } from "./components/TwinWorkspace";
-import type { Analysis, ProjectResponse, TwinSummary } from "./types";
+import type {
+  CreateTwinPayload,
+  PlatformResponse,
+  ProjectResponse,
+  TwinAttachmentPayload,
+  TwinSummary,
+  TwinTask
+} from "./types";
+
+const EMPTY_FOCUS_ENTITIES: string[] = [];
 
 export default function App() {
   const [project, setProject] = useState<ProjectResponse | null>(null);
-  const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [loading, setLoading] = useState(false);
-  const [activeAgent, setActiveAgent] = useState(-1);
+  const [chatTask, setChatTask] = useState<TwinTask | null>(null);
+  const [chatOutput, setChatOutput] = useState("");
+  const [chatMode, setChatMode] = useState<"hermes" | "fallback" | "minimax" | "">("");
   const [error, setError] = useState("");
-  const [twins, setTwins] = useState<TwinSummary[]>([]);
+  const [platform, setPlatform] = useState<PlatformResponse>({
+    twins: [],
+    projects: [],
+    latestActivity: null
+  });
   const [activeTwinId, setActiveTwinId] = useState("ontology");
-  const agentTimer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
+  const [createTwinOpen, setCreateTwinOpen] = useState(false);
+  const [editingTwin, setEditingTwin] = useState<TwinSummary | null>(null);
+  const [chatExpanded, setChatExpanded] = useState(false);
+  const activeTwinIdRef = useRef(activeTwinId);
 
   useEffect(() => {
-    fetchProject()
-      .then(setProject)
-      .catch(() => setError("项目数据加载失败，请刷新页面。"));
-    fetchTwins()
-      .then((data) => setTwins(data.twins))
-      .catch(() => undefined);
-    return () => {
-      if (agentTimer.current) clearInterval(agentTimer.current);
-    };
+    void Promise.all([fetchPlatform(), fetchProject()])
+      .then(([platformData, projectData]) => {
+        setPlatform(platformData);
+        setProject(projectData);
+        setActiveProjectId(platformData.projects[0]?.id ?? null);
+      })
+      .catch(() => setError("平台真实数据加载失败，请刷新页面。"));
   }, []);
 
-  const runAnalysis = async (message: string) => {
+  useEffect(() => {
+    activeTwinIdRef.current = activeTwinId;
+  }, [activeTwinId]);
+
+  const resetConversation = () => {
+    setLoading(false);
+    setChatTask(null);
+    setChatOutput("");
+    setChatMode("");
+    setError("");
+  };
+
+  const selectTwin = (twinId: string) => {
+    if (twinId === activeTwinId) return;
+    resetConversation();
+    activeTwinIdRef.current = twinId;
+    setActiveTwinId(twinId);
+  };
+
+  const runTwinConversation = async (
+    message: string,
+    attachments: TwinAttachmentPayload[] = []
+  ) => {
+    const twin = platform.twins.find((item) => item.id === activeTwinId);
+    if (!twin) return;
+    const runningTwinId = twin.id;
     setLoading(true);
     setError("");
-    setActiveAgent(0);
-    let index = 0;
-    agentTimer.current = setInterval(() => {
-      index = Math.min(index + 1, 3);
-      setActiveAgent(index);
-    }, 700);
+    setChatOutput("");
+    setChatMode("");
+    setChatTask(null);
 
     try {
-      const response = await analyzeProject(message);
-      if (agentTimer.current) clearInterval(agentTimer.current);
-      setActiveAgent(4);
-      setAnalysis(response.analysis);
-      setProject((current) =>
-        current ? { ...current, memory: response.memory } : current
+      const created = await runTwin(
+        twin.id,
+        message,
+        activeProjectId,
+        attachments
       );
+      let current = created.task;
+      if (activeTwinIdRef.current !== runningTwinId) return;
+      setChatTask(current);
+      while (current.status === "queued" || current.status === "running") {
+        await new Promise((resolve) => setTimeout(resolve, 800));
+        current = (await fetchTask(current.id)).task;
+        if (activeTwinIdRef.current !== runningTwinId) return;
+        setChatTask(current);
+      }
+      if (current.status === "failed") {
+        throw new Error(current.error ?? "数字分身执行失败");
+      }
+      if (!current.result) throw new Error("数字分身没有返回结果");
+      setChatOutput(current.result.text);
+      setChatMode(current.result.mode);
+      setPlatform(await fetchPlatform());
     } catch (requestError) {
+      if (activeTwinIdRef.current !== runningTwinId) return;
       setError(
-        requestError instanceof Error ? requestError.message : "分析请求失败"
+        requestError instanceof Error ? requestError.message : "数字分身对话失败"
       );
-      setActiveAgent(-1);
     } finally {
-      if (agentTimer.current) clearInterval(agentTimer.current);
-      setLoading(false);
+      if (activeTwinIdRef.current === runningTwinId) {
+        setLoading(false);
+      }
     }
   };
 
@@ -70,41 +129,77 @@ export default function App() {
     );
   }
 
-  const activeTwin = twins.find((twin) => twin.id === activeTwinId);
+  const activeTwin = platform.twins.find((twin) => twin.id === activeTwinId);
+  const submitNewTwin = async (payload: CreateTwinPayload) => {
+    const response = editingTwin
+      ? await updateTwin(editingTwin.id, payload)
+      : await createTwin(payload);
+    resetConversation();
+    activeTwinIdRef.current = response.twin.id;
+    setActiveTwinId(response.twin.id);
+    setPlatform(await fetchPlatform());
+    setEditingTwin(null);
+  };
 
   return (
     <div className="app-shell">
       <Header />
       {error && <div className="error-banner">{error}</div>}
       <div className="platform-body">
-        {twins.length > 0 && (
-          <TwinRail
-            twins={twins}
-            activeId={activeTwinId}
-            onSelect={setActiveTwinId}
+        <main className={`dashboard ${chatExpanded ? "chat-expanded" : ""}`}>
+          <AgentRail
+            twin={
+              activeTwin ??
+              platform.twins.find((twin) => twin.id === "ontology")!
+            }
+            twins={platform.twins}
+            activeTwinId={activeTwinId}
+            onTwinSelect={selectTwin}
+            onEditTwin={(twin) => {
+              setEditingTwin(twin);
+              setCreateTwinOpen(true);
+            }}
+            onCreateTwin={() => {
+              setEditingTwin(null);
+              setCreateTwinOpen(true);
+            }}
+            latestActivity={platform.latestActivity}
           />
-        )}
-        {activeTwin?.view === "document" ? (
-          <TwinWorkspace twin={activeTwin} />
-        ) : (
-          <main className="dashboard">
-            <AgentRail
-              activeAgent={activeAgent}
-              latestMemory={project.memory?.summary}
-            />
+          {!chatExpanded && (
             <GraphWorkspace
               project={project}
-              focusEntities={analysis?.entities ?? []}
+              twin={
+                activeTwin ??
+                platform.twins.find((twin) => twin.id === "ontology")!
+              }
+              focusEntities={EMPTY_FOCUS_ENTITIES}
               loading={loading}
+              latestActivity={platform.latestActivity}
             />
+          )}
+          {activeTwin && (
             <ChatPanel
-              analysis={analysis}
+              twin={activeTwin}
+              task={chatTask}
+              output={chatOutput}
+              mode={chatMode}
+              expanded={chatExpanded}
+              onToggleExpanded={() => setChatExpanded((value) => !value)}
               loading={loading}
-              onAnalyze={runAnalysis}
+              onSend={runTwinConversation}
             />
-          </main>
-        )}
+          )}
+        </main>
       </div>
+      <CreateTwinModal
+        open={createTwinOpen}
+        twin={editingTwin}
+        onClose={() => {
+          setCreateTwinOpen(false);
+          setEditingTwin(null);
+        }}
+        onSubmit={submitNewTwin}
+      />
     </div>
   );
 }

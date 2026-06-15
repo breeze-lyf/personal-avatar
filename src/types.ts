@@ -78,9 +78,96 @@ export interface TwinSummary {
   skill: string | null;
   inputLabel: string;
   intro: string;
+  actionLabel: string;
+  outputLabel: string;
+  agents: Array<{
+    id: string;
+    name: string;
+    role: string;
+  }>;
+  stages: string[];
+  documentCount?: number;
 }
 
 export interface TwinRunResponse {
-  text: string;
-  mode: "hermes" | "fallback";
+  task: TwinTask;
+}
+
+export interface ProjectSummary {
+  id: string;
+  name: string;
+  description: string;
+  status: "active" | "archived";
+  assets: { dbml?: string };
+  stats: {
+    entities: number;
+    relations: number;
+    categories: number;
+  };
+}
+
+export interface ActivityRecord {
+  timestamp: string;
+  twinId: string;
+  twinName: string;
+  projectId: string | null;
+  projectName: string | null;
+  skill: string | null;
+  mode: "hermes" | "fallback" | "live" | "minimax";
+  durationMs: number;
+  inputSummary: string;
+  outputSummary: string;
+}
+
+export interface PlatformResponse {
+  twins: TwinSummary[];
+  projects: ProjectSummary[];
+  latestActivity: ActivityRecord | null;
+}
+
+export interface CreateTwinPayload {
+  name: string;
+  tagline: string;
+  prompt: string;
+  skillFile: {
+    name: string;
+    contentBase64: string;
+  } | null;
+  documents: Array<{
+    name: string;
+    contentBase64: string;
+  }>;
+}
+
+export interface TwinAttachmentPayload {
+  name: string;
+  contentBase64: string;
+}
+
+export interface TwinTask {
+  id: string;
+  twinId: string;
+  projectId: string | null;
+  status: "queued" | "running" | "completed" | "failed";
+  stage: string;
+  message: string;
+  createdAt: string;
+  startedAt: string | null;
+  completedAt: string | null;
+  events: Array<{
+    stage: string;
+    message: string;
+    timestamp: string;
+  }>;
+  result: {
+    text: string;
+    mode: "hermes" | "fallback" | "minimax";
+    artifacts?: Array<{
+      name: string;
+      mimeType: string;
+      size: number;
+      contentBase64: string;
+    }>;
+  } | null;
+  error: string | null;
 }

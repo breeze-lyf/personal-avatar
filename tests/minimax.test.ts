@@ -42,6 +42,7 @@ describe("analyzeWithMiniMax", () => {
       const body = JSON.parse(String(init?.body));
       expect(body.model).toBe("MiniMax-M2.5");
       expect(body.messages[1].content).toContain("生产订单");
+      expect(body.response_format).toEqual({ type: "json_object" });
 
       return new Response(
         JSON.stringify({

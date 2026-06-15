@@ -79,6 +79,7 @@ export async function analyzeWithMiniMax({
           model: config.model,
           temperature: 0.2,
           max_tokens: 1600,
+          response_format: { type: "json_object" },
           messages: [
             {
               role: "system",

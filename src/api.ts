@@ -1,8 +1,12 @@
 import type {
   AnalyzeResponse,
+  CreateTwinPayload,
+  PlatformResponse,
   ProjectResponse,
+  TwinAttachmentPayload,
+  TwinSummary,
+  TwinTask,
   TwinRunResponse,
-  TwinSummary
 } from "./types";
 
 async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
@@ -18,25 +22,69 @@ export function fetchProject(): Promise<ProjectResponse> {
   return requestJson<ProjectResponse>("/api/project");
 }
 
-export function analyzeProject(message: string): Promise<AnalyzeResponse> {
+export async function fetchProjectSpace(id: string): Promise<ProjectResponse> {
+  const response = await requestJson<{
+    project: {
+      model: ProjectResponse["project"];
+      stats: ProjectResponse["stats"];
+    };
+  }>(`/api/projects/${id}`);
+  return {
+    project: response.project.model,
+    stats: response.project.stats,
+    memory: null
+  };
+}
+
+export function analyzeProject(
+  message: string,
+  projectId?: string
+): Promise<AnalyzeResponse> {
   return requestJson<AnalyzeResponse>("/api/analyze", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ message })
+    body: JSON.stringify({ message, projectId })
   });
 }
 
-export function fetchTwins(): Promise<{ twins: TwinSummary[] }> {
-  return requestJson<{ twins: TwinSummary[] }>("/api/twins");
+export function fetchPlatform(): Promise<PlatformResponse> {
+  return requestJson<PlatformResponse>("/api/platform");
+}
+
+export function createTwin(
+  payload: CreateTwinPayload
+): Promise<{ twin: TwinSummary }> {
+  return requestJson<{ twin: TwinSummary }>("/api/twins", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+}
+
+export function updateTwin(
+  id: string,
+  payload: CreateTwinPayload
+): Promise<{ twin: TwinSummary }> {
+  return requestJson<{ twin: TwinSummary }>(`/api/twins/${id}`, {
+    method: "PUT",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(payload)
+  });
 }
 
 export function runTwin(
   id: string,
-  input: string
+  input: string,
+  projectId: string | null,
+  attachments: TwinAttachmentPayload[] = []
 ): Promise<TwinRunResponse> {
   return requestJson<TwinRunResponse>(`/api/twins/${id}/run`, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ input })
+    body: JSON.stringify({ input, projectId, attachments })
   });
+}
+
+export function fetchTask(id: string): Promise<{ task: TwinTask }> {
+  return requestJson<{ task: TwinTask }>(`/api/tasks/${id}`);
 }

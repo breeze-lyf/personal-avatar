@@ -20,7 +20,13 @@ describe("twin registry", () => {
       view: "graph",
       skill: null,
       inputLabel: "输入任务",
-      intro: "x"
+      intro: "x",
+      actionLabel: "开始分析",
+      outputLabel: "分析结果",
+      agents: [
+        { id: "chief", name: "Chief Agent", role: "拆解任务" }
+      ],
+      stages: ["分析中"]
     });
     await seedTwin(root, "product-manager", {
       id: "product-manager",
@@ -29,7 +35,13 @@ describe("twin registry", () => {
       view: "document",
       skill: "meeting-to-prd-workflow",
       inputLabel: "粘贴材料",
-      intro: "y"
+      intro: "y",
+      actionLabel: "生成 PRD",
+      outputLabel: "PRD 输出",
+      agents: [
+        { id: "pm", name: "产品 Agent", role: "生成 PRD" }
+      ],
+      stages: ["读取材料", "生成 PRD"]
     });
 
     const twins = await loadTwins(root);
@@ -38,6 +50,8 @@ describe("twin registry", () => {
     const pm = twins.find((t) => t.id === "product-manager");
     expect(pm?.skill).toBe("meeting-to-prd-workflow");
     expect(pm?.view).toBe("document");
+    expect(pm?.agents[0].name).toBe("产品 Agent");
+    expect(pm?.stages).toEqual(["读取材料", "生成 PRD"]);
   });
 
   it("ignores directories without twin.json", async () => {
@@ -50,7 +64,11 @@ describe("twin registry", () => {
       view: "graph",
       skill: null,
       inputLabel: "输入任务",
-      intro: "x"
+      intro: "x",
+      actionLabel: "开始分析",
+      outputLabel: "分析结果",
+      agents: [],
+      stages: []
     });
 
     const twins = await loadTwins(root);

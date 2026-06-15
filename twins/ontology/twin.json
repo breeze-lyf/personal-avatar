@@ -5,5 +5,14 @@
   "view": "graph",
   "skill": null,
   "inputLabel": "输入需要分身处理的任务",
-  "intro": "以本体为认知骨架，分析业务对象、图谱关系与语义口径。"
+  "intro": "以本体为认知骨架，分析业务对象、图谱关系与语义口径。",
+  "actionLabel": "开始分析",
+  "outputLabel": "本体分析结果",
+  "agents": [
+    { "id": "chief", "name": "Chief Agent", "role": "任务理解、拆解与结果汇总" },
+    { "id": "ontology", "name": "本体建模 Agent", "role": "业务对象、属性与聚合根" },
+    { "id": "graph", "name": "图谱关系 Agent", "role": "关系链路与影响范围" },
+    { "id": "semantic", "name": "语义对齐 Agent", "role": "术语、字段与口径统一" }
+  ],
+  "stages": ["读取项目本体", "调用 MiniMax 分析", "Agent 结论汇总", "写入项目记忆"]
 }
