@@ -1,0 +1,18 @@
+{
+  "id": "dream-alchemist",
+  "name": "梦境炼金分身",
+  "tagline": "潜意识碎片到创意资产",
+  "view": "document",
+  "skill": "dream-alchemist",
+  "inputLabel": "描述你的梦境、灵感碎片或潜意识画面",
+  "intro": "把零散的梦境意象、潜意识符号与情绪残影，蒸馏成可落地的创意资产：故事内核、视觉母题、品牌隐喻与产品概念。",
+  "actionLabel": "开始炼金",
+  "outputLabel": "创意资产输出",
+  "agents": [
+    { "id": "chief", "name": "炼金 Chief Agent", "role": "拆解梦境结构与目标产物" },
+    { "id": "symbol", "name": "符号解析 Agent", "role": "识别原型意象与潜意识符号" },
+    { "id": "emotion", "name": "情绪萃取 Agent", "role": "提炼情绪基调与张力曲线" },
+    { "id": "forge", "name": "创意锻造 Agent", "role": "将符号锻造为可用创意资产" }
+  ],
+  "stages": ["捕获梦境碎片", "符号与情绪解析", "MiniMax 创意锻造", "写入灵感记忆"]
+}

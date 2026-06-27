@@ -1,0 +1,18 @@
+{
+  "id": "temporal-echo",
+  "name": "时间回响分身",
+  "tagline": "决策复盘与平行时间线推演",
+  "view": "document",
+  "skill": "temporal-echo",
+  "inputLabel": "描述一个已发生的关键决策或转折点",
+  "intro": "把一次关键决策当作时间线上的分叉点，复盘真实因果链，推演若干条平行时间线，提炼可迁移到未来的决策回响。",
+  "actionLabel": "推演时间线",
+  "outputLabel": "时间线推演报告",
+  "agents": [
+    { "id": "chief", "name": "回响 Chief Agent", "role": "锚定决策点与推演目标" },
+    { "id": "causal", "name": "因果回溯 Agent", "role": "还原真实因果链与隐藏变量" },
+    { "id": "branch", "name": "分叉推演 Agent", "role": "构建若干条平行时间线" },
+    { "id": "lesson", "name": "回响提炼 Agent", "role": "蒸馏可迁移的决策原则" }
+  ],
+  "stages": ["锚定决策分叉点", "因果链回溯", "MiniMax 平行推演", "写入决策记忆"]
+}

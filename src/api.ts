@@ -1,4 +1,5 @@
 import type {
+  AihotItem,
   AnalyzeResponse,
   CreateTwinPayload,
   PlatformResponse,
@@ -49,6 +50,12 @@ export function analyzeProject(
 
 export function fetchPlatform(): Promise<PlatformResponse> {
   return requestJson<PlatformResponse>("/api/platform");
+}
+
+export function fetchAihot(force = false): Promise<{ items: AihotItem[] }> {
+  return requestJson<{ items: AihotItem[] }>(
+    force ? "/api/aihot?refresh=1" : "/api/aihot"
+  );
 }
 
 export function createTwin(

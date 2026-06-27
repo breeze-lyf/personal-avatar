@@ -74,7 +74,7 @@ export interface TwinSummary {
   id: string;
   name: string;
   tagline: string;
-  view: "graph" | "document";
+  view: "graph" | "document" | "news";
   skill: string | null;
   inputLabel: string;
   intro: string;
@@ -123,6 +123,19 @@ export interface PlatformResponse {
   twins: TwinSummary[];
   projects: ProjectSummary[];
   latestActivity: ActivityRecord | null;
+}
+
+export interface AihotItem {
+  id: string;
+  title: string;
+  summary: string;
+  reason: string;
+  source: string;
+  tags: string[];
+  url: string;
+  dateLabel: string;
+  timeLabel: string;
+  score: number | null;
 }
 
 export interface CreateTwinPayload {

@@ -12,7 +12,7 @@ export function Header() {
       </div>
       <nav className="topbar-nav" aria-label="工作台导航">
         <a className="active" href="#workspace"><BrainCircuit size={15} />分身工作台</a>
-        <a href="http://localhost:3200"><Sparkles size={15} />摸鱼专区</a>
+        <a href="https://stock.yufeng.fun" target="_blank" rel="noreferrer noopener"><Sparkles size={15} />摸鱼专区</a>
       </nav>
       <div className="top-actions">
         <div className="runtime-status">

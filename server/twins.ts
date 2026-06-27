@@ -5,7 +5,7 @@ export interface TwinConfig {
   id: string;
   name: string;
   tagline: string;
-  view: "graph" | "document";
+  view: "graph" | "document" | "news";
   skill: string | null;
   inputLabel: string;
   intro: string;
@@ -41,7 +41,7 @@ function isTwinConfig(value: unknown): value is TwinConfig {
     typeof twin.id === "string" &&
     typeof twin.name === "string" &&
     typeof twin.tagline === "string" &&
-    (twin.view === "graph" || twin.view === "document") &&
+    (twin.view === "graph" || twin.view === "document" || twin.view === "news") &&
     (typeof twin.skill === "string" || twin.skill === null) &&
     typeof twin.inputLabel === "string" &&
     typeof twin.intro === "string" &&

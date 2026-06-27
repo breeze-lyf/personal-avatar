@@ -253,26 +253,43 @@ export function GraphWorkspace({
 function buildTwinRuntimeProject(twin: TwinSummary): ProjectResponse {
   const hasSkill = Boolean(twin.skill);
   const isMaterialSelection = twin.name.includes("材料选型");
+  const isDreamAlchemist = twin.id === "dream-alchemist";
+  const isTemporalEcho = twin.id === "temporal-echo";
   const tables = isMaterialSelection
     ? buildMaterialSelectionNodes()
-    : twin.id === "product-manager"
-      ? buildProductManagerRuntimeNodes(hasSkill, twin.outputLabel)
-      : buildDefaultRuntimeNodes(twin, hasSkill);
+    : isDreamAlchemist
+      ? buildDreamAlchemistNodes()
+      : isTemporalEcho
+        ? buildTemporalEchoNodes()
+        : twin.id === "product-manager"
+          ? buildProductManagerRuntimeNodes(hasSkill, twin.outputLabel)
+          : buildDefaultRuntimeNodes(twin, hasSkill);
   const relationships = isMaterialSelection
     ? buildMaterialSelectionRelationships()
-    : [
-        edge("message", "prompt"),
-        edge("prompt", "hermes"),
-        edge("skill", "hermes"),
-        edge("attachments", "project_context"),
-        edge("project_context", "hermes"),
-        edge("hermes", "output"),
-        edge("output", "memory")
-      ];
+    : isDreamAlchemist
+      ? buildDreamAlchemistRelationships()
+      : isTemporalEcho
+        ? buildTemporalEchoRelationships()
+        : [
+            edge("message", "prompt"),
+            edge("prompt", "hermes"),
+            edge("skill", "hermes"),
+            edge("attachments", "project_context"),
+            edge("project_context", "hermes"),
+            edge("hermes", "output"),
+            edge("output", "memory")
+          ];
+  const coreObject = isMaterialSelection
+    ? "selection_engine"
+    : isDreamAlchemist
+      ? "alchemy_core"
+      : isTemporalEcho
+        ? "echo_core"
+        : "hermes";
   return {
     project: {
       projectName: `${twin.id}_runtime`,
-      coreObject: isMaterialSelection ? "selection_engine" : "hermes",
+      coreObject,
       tables,
       relationships
     },
@@ -342,6 +359,122 @@ function buildMaterialSelectionRelationships() {
     edge("recommendation", "production_spec"),
     edge("recommendation", "selection_memory"),
     edge("production_spec", "selection_memory")
+  ];
+}
+
+function buildDreamAlchemistNodes(): OntologyTable[] {
+  return [
+    node("dream_fragment", "梦境碎片", "潜识", "#b14bff", false, [
+      field("imagery", "text", "梦中出现的画面、场景与人物"),
+      field("residue", "text", "醒来残留的情绪与感觉")
+    ]),
+    node("subconscious_signal", "潜意识信号", "潜识", "#7d3cff", false, [
+      field("recurring", "text", "反复出现的母题与符号"),
+      field("tension", "text", "梦中潜藏的冲突或渴望")
+    ]),
+    node("archetype_lens", "原型透镜", "解析", "#ff4bd1", false, [
+      field("jung", "lens", "荣格原型映射"),
+      field("culture", "lens", "文化与神话符号库")
+    ]),
+    node("emotion_distiller", "情绪蒸馏器", "解析", "#ff2e88", false, [
+      field("tone", "agent", "情绪基调识别"),
+      field("arc", "agent", "张力曲线建模")
+    ]),
+    node("alchemy_core", "MiniMax 炼金核心", "锻造", "#20c7b2", true, [
+      field("fusion", "runtime", "融合符号、情绪与原型"),
+      field("transmute", "agent", "蒸馏潜意识为创意能量")
+    ]),
+    node("story_asset", "故事内核", "资产", "#13c2c2", false, [
+      field("core", "markdown", "可展开的故事种子"),
+      field("conflict", "markdown", "核心冲突与母题")
+    ]),
+    node("visual_motif", "视觉母题", "资产", "#08979c", false, [
+      field("motif", "markdown", "可复用的视觉意象"),
+      field("palette", "markdown", "情绪色板与质感")
+    ]),
+    node("brand_metaphor", "品牌隐喻 / 产品概念", "资产", "#5b8def", false, [
+      field("metaphor", "markdown", "可落地的品牌隐喻"),
+      field("concept", "markdown", "衍生产品概念")
+    ]),
+    node("inspiration_memory", "灵感记忆", "回灌", "#6F4AA1", false, [
+      field("seed", "memory", "一句话创意种子"),
+      field("reuse", "memory", "供后续创作复用")
+    ])
+  ];
+}
+
+function buildDreamAlchemistRelationships() {
+  return [
+    edge("dream_fragment", "subconscious_signal"),
+    edge("dream_fragment", "archetype_lens"),
+    edge("subconscious_signal", "archetype_lens"),
+    edge("subconscious_signal", "emotion_distiller"),
+    edge("archetype_lens", "alchemy_core"),
+    edge("emotion_distiller", "alchemy_core"),
+    edge("alchemy_core", "story_asset"),
+    edge("alchemy_core", "visual_motif"),
+    edge("alchemy_core", "brand_metaphor"),
+    edge("story_asset", "inspiration_memory"),
+    edge("visual_motif", "inspiration_memory"),
+    edge("brand_metaphor", "inspiration_memory")
+  ];
+}
+
+function buildTemporalEchoNodes(): OntologyTable[] {
+  return [
+    node("decision_point", "决策分叉点", "锚点", "#f7d27d", false, [
+      field("context", "text", "当时的处境与约束"),
+      field("choice", "text", "实际做出的选择")
+    ]),
+    node("hidden_variable", "隐藏变量", "回溯", "#4f9568", false, [
+      field("factor", "text", "被忽视的关键因素"),
+      field("signal", "text", "事后才显现的信号")
+    ]),
+    node("causal_chain", "真实因果链", "回溯", "#367bb8", false, [
+      field("nodes", "graph", "从决策到现状的因果节点"),
+      field("turning", "text", "关键转折点")
+    ]),
+    node("echo_core", "MiniMax 时间引擎", "推演", "#20c7b2", true, [
+      field("simulate", "runtime", "基于事实推演平行分支"),
+      field("weight", "agent", "为每条时间线评估可信度")
+    ]),
+    node("timeline_a", "平行时间线 A", "分支", "#2e74b5", false, [
+      field("branch", "markdown", "若选择 A 的因果分叉"),
+      field("confidence", "rule", "可信度评级与依据")
+    ]),
+    node("timeline_b", "平行时间线 B", "分支", "#1f4e79", false, [
+      field("branch", "markdown", "若选择 B 的因果分叉"),
+      field("confidence", "rule", "可信度评级与依据")
+    ]),
+    node("timeline_c", "平行时间线 C", "分支", "#5b8def", false, [
+      field("branch", "markdown", "若选择 C 的因果分叉"),
+      field("confidence", "rule", "可信度评级与依据")
+    ]),
+    node("decision_echo", "决策回响", "原则", "#9a6a18", false, [
+      field("principle", "markdown", "可迁移的判断原则"),
+      field("trigger", "text", "未来何时复用")
+    ]),
+    node("decision_memory", "决策记忆", "回灌", "#6F4AA1", false, [
+      field("case", "memory", "复盘案例归档"),
+      field("reuse", "memory", "供未来决策检索")
+    ])
+  ];
+}
+
+function buildTemporalEchoRelationships() {
+  return [
+    edge("decision_point", "hidden_variable"),
+    edge("decision_point", "causal_chain"),
+    edge("hidden_variable", "causal_chain"),
+    edge("causal_chain", "echo_core"),
+    edge("decision_point", "echo_core"),
+    edge("echo_core", "timeline_a"),
+    edge("echo_core", "timeline_b"),
+    edge("echo_core", "timeline_c"),
+    edge("timeline_a", "decision_echo"),
+    edge("timeline_b", "decision_echo"),
+    edge("timeline_c", "decision_echo"),
+    edge("decision_echo", "decision_memory")
   ];
 }
 
@@ -468,7 +601,25 @@ function runtimeNodePosition(id: string, enabled: boolean) {
     selection_engine: { x: 500, y: 275 },
     recommendation: { x: 700, y: 175 },
     production_spec: { x: 775, y: 330 },
-    selection_memory: { x: 680, y: 465 }
+    selection_memory: { x: 680, y: 465 },
+    dream_fragment: { x: 95, y: 150 },
+    subconscious_signal: { x: 110, y: 330 },
+    archetype_lens: { x: 290, y: 175 },
+    emotion_distiller: { x: 300, y: 360 },
+    alchemy_core: { x: 500, y: 275 },
+    story_asset: { x: 715, y: 130 },
+    visual_motif: { x: 770, y: 275 },
+    brand_metaphor: { x: 715, y: 420 },
+    inspiration_memory: { x: 530, y: 470 },
+    decision_point: { x: 110, y: 270 },
+    hidden_variable: { x: 270, y: 130 },
+    causal_chain: { x: 300, y: 410 },
+    echo_core: { x: 470, y: 270 },
+    timeline_a: { x: 670, y: 110 },
+    timeline_b: { x: 700, y: 270 },
+    timeline_c: { x: 670, y: 430 },
+    decision_echo: { x: 850, y: 270 },
+    decision_memory: { x: 560, y: 480 }
   };
   return positions[id] ?? {};
 }

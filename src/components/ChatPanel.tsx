@@ -17,6 +17,8 @@ interface ChatPanelProps {
   output: string;
   mode: "hermes" | "fallback" | "minimax" | "";
   expanded: boolean;
+  presetMessage?: string | null;
+  onPresetConsumed?: () => void;
   onToggleExpanded: () => void;
   onSend: (
     message: string,
@@ -31,6 +33,8 @@ export function ChatPanel({
   output,
   mode,
   expanded,
+  presetMessage,
+  onPresetConsumed,
   onToggleExpanded,
   onSend
 }: ChatPanelProps) {
@@ -42,6 +46,12 @@ export function ChatPanel({
     setMessage(prompts[0]);
     setAttachments([]);
   }, [prompts, twin.id]);
+
+  useEffect(() => {
+    if (presetMessage == null) return;
+    setMessage(presetMessage);
+    onPresetConsumed?.();
+  }, [presetMessage, onPresetConsumed]);
 
   const submit = async (event?: FormEvent) => {
     event?.preventDefault();
@@ -94,7 +104,7 @@ export function ChatPanel({
 
       <div className="quick-prompts">
         {prompts.map((prompt) => (
-          <button key={prompt} onClick={() => setMessage(prompt)}>
+          <button type="button" key={prompt} onClick={() => setMessage(prompt)}>
             {prompt}
           </button>
         ))}
@@ -349,6 +359,14 @@ function renderInline(text: string) {
 }
 
 function getPrompts(twin: TwinSummary): string[] {
+  if (twin.view === "news") {
+    return [
+      "点击左侧任意热点，我会基于这条新闻为你解读",
+      "今天的 AI 行业有哪些值得关注的趋势？",
+      "把最近的热点按重要性帮我排个序"
+    ];
+  }
+
   if (twin.id === "product-manager") {
     return [
       "把会议纪要整理成 PRD",

@@ -11,7 +11,7 @@ interface PersonalHubProps {
 }
 
 const stockAdvisorUrl =
-  import.meta.env.VITE_STOCK_ADVISOR_URL ?? "http://localhost:3200";
+  import.meta.env.VITE_STOCK_ADVISOR_URL ?? "https://stock.yufeng.fun";
 
 export function PersonalHub({ latestActivity }: PersonalHubProps) {
   return (
@@ -56,7 +56,7 @@ export function PersonalHub({ latestActivity }: PersonalHubProps) {
           </div>
           <p>持仓、行情、宏观、新闻与 AI 分析的一体化个人投资研究系统。</p>
           <div className="moyu-actions">
-            <span>{stockAdvisorUrl.replace("http://", "")}</span>
+            <span>{stockAdvisorUrl.replace(/^https?:\/\//, "")}</span>
             <a href={stockAdvisorUrl} target="_blank" rel="noreferrer">
               打开系统 <ArrowUpRight size={14} />
             </a>

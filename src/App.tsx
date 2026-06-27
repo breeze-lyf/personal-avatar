@@ -11,8 +11,10 @@ import { AgentRail } from "./components/AgentRail";
 import { ChatPanel } from "./components/ChatPanel";
 import { CreateTwinModal } from "./components/CreateTwinModal";
 import { GraphWorkspace } from "./components/GraphWorkspace";
+import { NewsWorkspace, buildNewsPrompt } from "./components/NewsWorkspace";
 import { Header } from "./components/Header";
 import type {
+  AihotItem,
   CreateTwinPayload,
   PlatformResponse,
   ProjectResponse,
@@ -40,6 +42,8 @@ export default function App() {
   const [createTwinOpen, setCreateTwinOpen] = useState(false);
   const [editingTwin, setEditingTwin] = useState<TwinSummary | null>(null);
   const [chatExpanded, setChatExpanded] = useState(false);
+  const [selectedNewsId, setSelectedNewsId] = useState<string | null>(null);
+  const [presetMessage, setPresetMessage] = useState<string | null>(null);
   const activeTwinIdRef = useRef(activeTwinId);
 
   useEffect(() => {
@@ -67,8 +71,16 @@ export default function App() {
   const selectTwin = (twinId: string) => {
     if (twinId === activeTwinId) return;
     resetConversation();
+    setSelectedNewsId(null);
+    setPresetMessage(null);
     activeTwinIdRef.current = twinId;
     setActiveTwinId(twinId);
+  };
+
+  const selectNews = (item: AihotItem) => {
+    setSelectedNewsId(item.id);
+    setPresetMessage(buildNewsPrompt(item));
+    setChatExpanded(false);
   };
 
   const runTwinConversation = async (
@@ -165,18 +177,25 @@ export default function App() {
             }}
             latestActivity={platform.latestActivity}
           />
-          {!chatExpanded && (
-            <GraphWorkspace
-              project={project}
-              twin={
-                activeTwin ??
-                platform.twins.find((twin) => twin.id === "ontology")!
-              }
-              focusEntities={EMPTY_FOCUS_ENTITIES}
-              loading={loading}
-              latestActivity={platform.latestActivity}
-            />
-          )}
+          {!chatExpanded &&
+            (activeTwin?.view === "news" ? (
+              <NewsWorkspace
+                twin={activeTwin}
+                selectedId={selectedNewsId}
+                onSelectNews={selectNews}
+              />
+            ) : (
+              <GraphWorkspace
+                project={project}
+                twin={
+                  activeTwin ??
+                  platform.twins.find((twin) => twin.id === "ontology")!
+                }
+                focusEntities={EMPTY_FOCUS_ENTITIES}
+                loading={loading}
+                latestActivity={platform.latestActivity}
+              />
+            ))}
           {activeTwin && (
             <ChatPanel
               twin={activeTwin}
@@ -184,6 +203,8 @@ export default function App() {
               output={chatOutput}
               mode={chatMode}
               expanded={chatExpanded}
+              presetMessage={presetMessage}
+              onPresetConsumed={() => setPresetMessage(null)}
               onToggleExpanded={() => setChatExpanded((value) => !value)}
               loading={loading}
               onSend={runTwinConversation}

@@ -18,6 +18,7 @@ import type { TwinRunResult } from "./hermes";
 import type { RegisteredProject } from "./projects";
 import { TaskStore } from "./tasks";
 import { appendActivity, readLatestActivity } from "./activity";
+import { loadAihotItems } from "./aihot";
 
 interface AppDependencies {
   model: OntologyModel;
@@ -112,6 +113,18 @@ export function createApp({
 
   app.get("/api/twins", (_request, response) => {
     response.json({ twins });
+  });
+
+  app.get("/api/aihot", async (request, response) => {
+    try {
+      const force = request.query.refresh === "1";
+      const items = await loadAihotItems(24, force);
+      response.json({ items });
+    } catch (error) {
+      response.status(502).json({
+        error: error instanceof Error ? error.message : "AI 热点加载失败。"
+      });
+    }
   });
 
   app.post("/api/twins", async (request, response) => {

@@ -1,0 +1,18 @@
+{
+  "id": "ai-hotspot",
+  "name": "AI 热点分身",
+  "tagline": "AI 行业动态实时追踪与解读",
+  "view": "news",
+  "skill": "ai-hotspot",
+  "inputLabel": "选择一条热点，或直接提问",
+  "intro": "实时聚合 AI 行业热点，点击任意新闻即可让数字分身基于该新闻为你解读、追问与行动建议。",
+  "actionLabel": "解读热点",
+  "outputLabel": "热点解读",
+  "agents": [
+    { "id": "chief", "name": "热点 Chief Agent", "role": "理解问题并锚定相关新闻" },
+    { "id": "analyst", "name": "趋势分析 Agent", "role": "解读事件背景与行业影响" },
+    { "id": "impact", "name": "影响评估 Agent", "role": "评估对产品、技术与商业的影响" },
+    { "id": "action", "name": "行动建议 Agent", "role": "给出可执行的关注点与下一步" }
+  ],
+  "stages": ["装载热点上下文", "MiniMax 解读分析", "生成影响与建议", "写入热点记忆"]
+}
